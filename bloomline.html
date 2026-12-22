@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#10272b" />
+<title>Bloomline — Tiny Garden Puzzles</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #10272b;
+    --panel: #19383b;
+    --panel2: #214548;
+    --mint: #9de6c4;
+    --mint2: #60caa2;
+    --cream: #f4efd9;
+    --muted: #a9c3b9;
+    --gold: #f0ca78;
+    --pipe: #b9f4df;
+    --deep: #0b1c20;
+    --page-glow: #2c6060;
+    --card-bg: linear-gradient(160deg,#1b3c3e,#173236);
+    --chip-bg: #10282b;
+    --instruction-bg: #234b47;
+    --board-bg: linear-gradient(145deg,#122d30,#173638);
+    --tile-bg: linear-gradient(145deg,#254d4b,#1a3c3c);
+    --empty-bg: linear-gradient(145deg,#1b3b3b,#173435);
+    --edge-bg: #214845;
+    --echo-bg: linear-gradient(145deg,#554d34,#2b4944);
+    --secondary-btn: #2a4d4b;
+    --garden-bg: #153135;
+    --modal-bg: linear-gradient(155deg,#28534c,#18383b);
+    --accent-text: #13352f;
+  }
+  body[data-theme="sunset"] {
+    --bg:#30201e; --deep:#170f12; --page-glow:#75443b;
+    --panel:#4c302a; --panel2:#674238; --mint:#ffd0aa; --mint2:#ef9876;
+    --cream:#fff0e2; --muted:#d8b3a5; --gold:#f8d38a; --pipe:#ffe0bd;
+    --card-bg:linear-gradient(160deg,#54362f,#392624); --chip-bg:#2c1d1c;
+    --instruction-bg:#674238; --board-bg:linear-gradient(145deg,#382320,#4a2d27);
+    --tile-bg:linear-gradient(145deg,#694238,#4a302a); --empty-bg:linear-gradient(145deg,#442b27,#382320);
+    --edge-bg:#704638; --echo-bg:linear-gradient(145deg,#665039,#493226);
+    --secondary-btn:#684238; --garden-bg:#3c2824; --modal-bg:linear-gradient(155deg,#684238,#3c2824);
+    --accent-text:#42251f;
+  }
+  body[data-theme="lavender"] {
+    --bg:#211d36; --deep:#100f20; --page-glow:#514477;
+    --panel:#30294b; --panel2:#42375e; --mint:#d8c7ff; --mint2:#ad91ec;
+    --cream:#f4efff; --muted:#c0b4da; --gold:#f2d18a; --pipe:#e2d5ff;
+    --card-bg:linear-gradient(160deg,#3a3158,#28233f); --chip-bg:#211b35;
+    --instruction-bg:#493c68; --board-bg:linear-gradient(145deg,#25203e,#332b50);
+    --tile-bg:linear-gradient(145deg,#493c68,#30294b); --empty-bg:linear-gradient(145deg,#302945,#26203b);
+    --edge-bg:#40365d; --echo-bg:linear-gradient(145deg,#5b4a6d,#3c3155);
+    --secondary-btn:#4b3e68; --garden-bg:#292440; --modal-bg:linear-gradient(155deg,#493d68,#292440);
+    --accent-text:#2c2145;
+  }
+  body[data-theme="ocean"] {
+    --bg:#10263b; --deep:#081522; --page-glow:#245a78;
+    --panel:#193b53; --panel2:#24516b; --mint:#9edfff; --mint2:#52b8e8;
+    --cream:#eaf7ff; --muted:#a9c9dc; --gold:#f5d17e; --pipe:#bceaff;
+    --card-bg:linear-gradient(160deg,#1c435c,#142f47); --chip-bg:#10273d;
+    --instruction-bg:#24516b; --board-bg:linear-gradient(145deg,#102b42,#193b53);
+    --tile-bg:linear-gradient(145deg,#24516b,#18394f); --empty-bg:linear-gradient(145deg,#18364b,#142f43);
+    --edge-bg:#24516b; --echo-bg:linear-gradient(145deg,#5b5238,#24465d);
+    --secondary-btn:#24516b; --garden-bg:#142f47; --modal-bg:linear-gradient(155deg,#24516b,#142f47);
+    --accent-text:#102b3e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 22px 14px 34px;
+    background: radial-gradient(ellipse at 50% -10%, var(--page-glow) 0%, var(--bg) 54%, var(--deep) 100%);
+    color: var(--cream); font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+    display: flex; justify-content: center;
+  }
+  button { font: inherit; }
+  .app { width: min(100%, 520px); }
+  .brand { display:flex; align-items:center; justify-content:space-between; margin: 0 4px 16px; }
+  .brand-left { display:flex; align-items:center; gap:10px; }
+  .logo { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; font-size:23px; background:linear-gradient(145deg,var(--cream),var(--mint2)); color:var(--accent-text); box-shadow:0 5px 18px #07181a88; }
+  .brand h1 { margin:0; font-size:20px; line-height:1; letter-spacing:2.7px; font-weight:850; }
+  .brand p { margin:5px 0 0; font-size:11px; letter-spacing:.4px; color:var(--muted); }
+  .header-actions { display:flex; align-items:center; gap:7px; }
+  .dew-pill { border:1px solid color-mix(in srgb,var(--mint) 24%,transparent); background:var(--panel); border-radius:999px; padding:8px 12px; font-size:12px; color:var(--cream); white-space:nowrap; }
+  .header-btn { border:1px solid color-mix(in srgb,var(--mint) 25%,transparent); background:var(--panel); color:var(--cream); border-radius:999px; padding:8px 11px; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap; min-height:34px; }
+  .header-btn:focus-visible,.theme-choice:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .card { background:var(--card-bg); border:1px solid #a8e4ca22; border-radius:24px; padding:18px; box-shadow:0 18px 42px #06151855; }
+  .level-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+  .eyebrow { color:var(--mint); font-size:10px; font-weight:800; letter-spacing:1.8px; text-transform:uppercase; }
+  .level-title { margin:4px 0 0; font-size:21px; font-weight:800; letter-spacing:-.5px; }
+  .stats { display:flex; gap:8px; }
+  .stat { min-width:64px; text-align:center; background:var(--chip-bg); border:1px solid color-mix(in srgb,var(--mint) 16%,transparent); border-radius:13px; padding:8px 9px; }
+  .stat strong { display:block; font-size:17px; line-height:1.1; color:var(--cream); font-variant-numeric:tabular-nums; }
+  .stat span { display:block; margin-top:3px; color:var(--muted); font-size:9px; font-weight:750; letter-spacing:1px; }
+  .instruction { background:var(--instruction-bg); border:1px solid color-mix(in srgb,var(--mint) 32%,transparent); border-radius:14px; padding:11px 12px; font-size:12px; line-height:1.45; color:var(--cream); margin-bottom:14px; }
+  .instruction b { color:var(--mint); }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 15px; margin: 0 3px 10px; color:var(--muted); font-size:10px; }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--mint); display:inline-block; }
+  .dot.gold { background:var(--gold); }
+  .board-wrap { padding:10px 4px 8px; border-radius:18px; background:var(--board-bg); border:1px solid #a4e8c51f; }
+  .grid { display:grid; grid-template-columns:.58fr repeat(5,minmax(0,1fr)) .58fr; gap:5px; width:100%; }
+  .slot { aspect-ratio:1; min-width:0; position:relative; border-radius:13px; display:grid; place-items:center; }
+  .pipe-slot { border:1px solid #a9dfc521; background:var(--tile-bg); padding:0; cursor:pointer; overflow:hidden; -webkit-tap-highlight-color:transparent; transition:transform .12s,border-color .12s,background .12s; box-shadow:inset 0 1px 0 #ffffff0b; }
+  .pipe-slot:active { transform:scale(.94); }
+  .pipe-slot:focus-visible { outline:3px solid #f4d78b; outline-offset:2px; }
+  .pipe-slot.echo { border:2px solid #dcbf74aa; background:var(--echo-bg); }
+  .pipe-slot svg { width:88%; height:88%; overflow:visible; filter:drop-shadow(0 2px 3px #07171988); }
+  .pipe-line { stroke:var(--pipe); stroke-width:13; stroke-linecap:round; fill:none; }
+  .pipe-core { fill:var(--mint2); stroke:var(--cream); stroke-width:3; }
+  .echo-badge { position:absolute; right:4px; top:3px; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; color:#382d17; background:var(--gold); font-size:9px; font-weight:900; box-shadow:0 1px 5px #06181988; }
+  .empty-slot { background:var(--empty-bg); border:1px solid #9fd3bd12; }
+  .empty-slot::after { content:""; width:5px; height:5px; border-radius:50%; background:#9de6c41b; box-shadow:8px 8px 0 #9de6c410,-7px -6px 0 #9de6c410; }
+  .edge { border:1px solid #a8e6c43a; background:var(--edge-bg); color:var(--cream); font-size:19px; }
+  .edge.source { color:var(--mint); background:var(--edge-bg); }
+  .edge.target { background:var(--panel2); border-color:var(--gold); font-size:20px; }
+  .edge-spacer { background:transparent; }
+  .board-note { text-align:center; font-size:10px; color:#9bb9ad; margin:10px 0 1px; letter-spacing:.25px; }
+  .actions { display:flex; gap:10px; margin-top:15px; }
+  .btn { border:0; border-radius:14px; padding:13px 15px; font-weight:800; cursor:pointer; min-height:46px; transition:transform .12s,filter .12s; }
+  .btn:active { transform:scale(.97); }
+   .btn.secondary { flex:1; color:var(--cream); background:var(--secondary-btn); border:1px solid #b8e4cf25; }
+  .btn.primary { flex:1.4; color:var(--accent-text); background:linear-gradient(135deg,var(--cream),var(--mint2)); box-shadow:0 5px 15px #071d1b66; }
+  .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .garden { margin-top:14px; padding:14px 16px; border-radius:18px; background:var(--garden-bg); border:1px solid color-mix(in srgb,var(--mint) 17%,transparent); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .garden-copy strong { display:block; font-size:13px; }
+  .garden-copy small { display:block; margin-top:4px; color:var(--muted); font-size:10px; }
+  .garden-plants { display:flex; gap:3px; font-size:20px; white-space:nowrap; filter:saturate(.88); }
+  .footer { text-align:center; color:#86a99d; font-size:10px; margin:13px 8px 0; }
+  .modal-backdrop { position:fixed; inset:0; z-index:5; background:#071719c9; display:none; align-items:center; justify-content:center; padding:22px; backdrop-filter:blur(5px); }
+  .modal-backdrop.show { display:flex; }
+  .modal { width:min(100%,380px); border-radius:24px; padding:24px; text-align:center; background:var(--modal-bg); border:1px solid #c1f0d54a; box-shadow:0 25px 80px #0009; }
+  .modal .big { font-size:48px; margin-bottom:6px; }
+  .modal h2 { margin:5px 0 7px; font-size:25px; }
+  .modal p { color:var(--muted); font-size:13px; line-height:1.5; margin:0 0 17px; }
+  .stars { color:#f6d78e; font-size:25px; letter-spacing:5px; margin:5px 0 14px; }
+  .modal .btn { width:100%; }
+  .settings-modal { text-align:left; width:min(100%,440px); max-height:min(90vh,760px); overflow:auto; }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .settings-head h2 { margin:0; }
+  .close-btn { border:1px solid color-mix(in srgb,var(--mint) 25%,transparent); background:var(--panel); color:var(--cream); border-radius:50%; width:36px; height:36px; font-size:19px; cursor:pointer; }
+  .settings-copy { margin:8px 0 18px !important; }
+  .setting-section { border-top:1px solid color-mix(in srgb,var(--mint) 18%,transparent); padding-top:16px; margin-top:15px; }
+  .setting-title { font-size:12px; color:var(--mint); text-transform:uppercase; letter-spacing:1.2px; font-weight:850; margin:0 0 10px; }
+  .theme-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .theme-choice { display:flex; align-items:center; gap:9px; padding:10px; border-radius:13px; border:1px solid color-mix(in srgb,var(--mint) 20%,transparent); background:var(--panel); color:var(--cream); text-align:left; cursor:pointer; font-size:12px; font-weight:750; }
+  .theme-choice[aria-pressed="true"] { border:2px solid var(--mint); padding:9px; box-shadow:0 0 0 2px color-mix(in srgb,var(--mint) 15%,transparent); }
+  .color-controls { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .color-control { display:flex; align-items:center; gap:8px; padding:9px; border:1px solid color-mix(in srgb,var(--mint) 20%,transparent); background:var(--panel); border-radius:12px; color:var(--cream); font-size:11px; font-weight:750; }
+  .color-control input { width:30px; height:30px; padding:0; border:0; background:transparent; cursor:pointer; }
+  .reset-colors { margin-top:8px; }
+  .swatch { width:24px; height:24px; border-radius:8px; flex:none; border:1px solid #ffffff55; }
+  .auth-area { display:flex; flex-direction:column; gap:10px; }
+  .auth-status { color:var(--muted); font-size:12px; line-height:1.45; }
+  .account-profile { display:flex; align-items:center; gap:10px; border:1px solid color-mix(in srgb,var(--mint) 25%,transparent); background:var(--panel); padding:10px; border-radius:13px; }
+  .account-profile[hidden] { display:none; }
+  .account-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; background:var(--panel2); }
+  .account-copy { flex:1; min-width:0; }
+  .account-copy strong,.account-copy small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .account-copy strong { font-size:12px; }
+  .account-copy small { color:var(--muted); font-size:10px; margin-top:3px; }
+  .text-btn { border:0; color:var(--mint); background:transparent; font-size:11px; font-weight:800; cursor:pointer; padding:8px; }
+  .client-id-row { display:flex; gap:7px; margin-top:8px; }
+  .client-id-row input { flex:1; min-width:0; border:1px solid color-mix(in srgb,var(--mint) 25%,transparent); background:var(--chip-bg); color:var(--cream); border-radius:10px; padding:10px; font:inherit; font-size:11px; }
+  .client-id-row button { border:0; border-radius:10px; background:var(--mint2); color:var(--accent-text); font-size:11px; font-weight:850; padding:0 12px; cursor:pointer; }
+  .fine-print { font-size:10px !important; line-height:1.45 !important; margin:8px 0 0 !important; color:var(--muted) !important; }
+  #googleButtonContainer { min-height:42px; }
+  .mode-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0 0 13px; }
+  .mode-tab { border:1px solid color-mix(in srgb,var(--mint) 24%,transparent); border-radius:13px; padding:11px 7px; background:var(--panel); color:var(--muted); font-size:11px; font-weight:850; cursor:pointer; min-height:42px; }
+  .mode-tab[aria-selected="true"] { background:var(--mint); color:var(--accent-text); border-color:var(--mint); }
+  .stat.timer-stat strong { color:var(--gold); }
+  .stat.timer-stat.urgent strong { color:#ff9a91; animation:pulse .8s infinite alternate; }
+  @keyframes pulse { from { opacity:1; } to { opacity:.55; } }
+  .game-subline { margin:0 0 13px; color:var(--muted); font-size:11px; line-height:1.4; }
+  .mode-pill { display:inline-flex; align-items:center; gap:5px; border-radius:999px; background:var(--chip-bg); padding:5px 9px; font-size:10px; color:var(--mint); font-weight:850; letter-spacing:.5px; margin-bottom:8px; }
+  .leaderboard-card { margin-top:0; }
+  .leaderboard-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .leaderboard-head h2 { margin:0; font-size:21px; }
+  .board-filter { display:flex; gap:7px; margin:14px 0 10px; }
+  .board-filter button { flex:1; border:1px solid color-mix(in srgb,var(--mint) 20%,transparent); border-radius:10px; padding:9px 6px; background:var(--chip-bg); color:var(--muted); font-size:11px; font-weight:800; cursor:pointer; }
+  .board-filter button[aria-pressed="true"] { background:var(--mint); color:var(--accent-text); }
+  .leaderboard-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+  .leaderboard-list li { display:grid; grid-template-columns:29px minmax(0,1fr) auto; gap:9px; align-items:center; padding:10px; border-radius:12px; background:var(--chip-bg); border:1px solid color-mix(in srgb,var(--mint) 13%,transparent); }
+  .leaderboard-rank { color:var(--gold); font-size:13px; font-weight:900; text-align:center; }
+  .leaderboard-player { min-width:0; }
+  .leaderboard-player strong,.leaderboard-player small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .leaderboard-player strong { font-size:12px; }
+  .leaderboard-player small { margin-top:3px; color:var(--muted); font-size:9px; }
+  .leaderboard-score { font-variant-numeric:tabular-nums; font-size:13px; font-weight:900; color:var(--mint); }
+  .empty-board { padding:20px 12px; border:1px dashed color-mix(in srgb,var(--mint) 25%,transparent); border-radius:13px; color:var(--muted); font-size:12px; text-align:center; line-height:1.5; }
+  .local-note { color:var(--muted); font-size:10px; line-height:1.45; margin:12px 0 0; }
+  .ad-slot { border:1px dashed color-mix(in srgb,var(--gold) 55%,transparent); border-radius:14px; padding:13px; margin:12px 0 16px; text-align:left; background:color-mix(in srgb,var(--chip-bg) 78%,transparent); }
+  .ad-slot .ad-label { color:var(--gold); font-size:9px; font-weight:900; letter-spacing:1.3px; }
+  .ad-slot strong { display:block; margin:5px 0 3px; font-size:12px; }
+  .ad-slot p { margin:0; font-size:10px; color:var(--muted); }
+  .timer-setting { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--cream); font-size:12px; font-weight:750; }
+  .timer-setting select { max-width:150px; border:1px solid color-mix(in srgb,var(--mint) 25%,transparent); background:var(--chip-bg); color:var(--cream); border-radius:10px; padding:9px; font:inherit; }
+  [hidden] { display:none !important; }
+  @media (max-width:380px) {
+    body { padding:13px 9px 24px; }
+    .card { padding:13px; border-radius:20px; }
+    .grid { gap:4px; }
+    .slot { border-radius:10px; }
+    .level-title { font-size:18px; }
+    .stat { min-width:55px; padding:7px 6px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="brand">
+    <div class="brand-left">
+      <div class="logo">✿</div>
+      <div><h1>BLOOMLINE</h1><p>tiny pipe puzzles · a garden that grows</p></div>
+    </div>
+    <div class="header-actions">
+      <div class="dew-pill">✧ <span id="dewTotal">0</span> dew</div>
+      <button class="header-btn" id="accountBtn" type="button">Sign in</button>
+      <button class="header-btn" id="settingsBtn" type="button" aria-label="Open settings">⚙</button>
+    </div>
+  </header>
+
+  <nav class="mode-nav" aria-label="Game modes">
+    <button class="mode-tab" type="button" data-mode="endless" aria-selected="true">∞ Endless</button>
+    <button class="mode-tab" type="button" data-mode="daily" aria-selected="false">☀ Daily</button>
+    <button class="mode-tab" type="button" data-mode="leaderboard" aria-selected="false">🏆 Scores</button>
+  </nav>
+
+  <section class="card" id="gameCard" aria-label="Bloomline puzzle">
+    <div class="level-row">
+      <div>
+        <div class="eyebrow" id="levelLabel">GARDEN 01 · WARM-UP</div>
+        <div class="level-title" id="levelName">First Thaw</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="moves">0</strong><span>MOVES</span></div>
+        <div class="stat"><strong id="best">—</strong><span>BEST</span></div>
+        <div class="stat timer-stat" id="timerStat" hidden><strong id="timerValue">—</strong><span>TIME</span></div>
+      </div>
+    </div>
+
+    <div class="mode-pill" id="modePill">∞ ENDLESS GARDEN</div>
+    <p class="game-subline" id="modeSubline">Keep solving new gardens. The paths are generated as you play.</p>
+    <div class="instruction" id="instruction"><b>Tap a pipe</b> to rotate it. Connect the spring on the left to the flower on the right.</div>
+    <div class="legend"><span><i class="dot"></i> water pipe</span><span><i class="dot gold"></i> linked pipe pair</span></div>
+
+    <div class="board-wrap">
+      <div class="grid" id="grid" aria-label="Pipe puzzle board"></div>
+      <div class="board-note" id="boardNote">Turn the pipes until the water reaches the bloom.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn secondary" id="resetBtn" type="button">↻ Restart</button>
+      <button class="btn primary" id="nextBtn" type="button" disabled>Next garden →</button>
+    </div>
+  </section>
+
+  <section class="card leaderboard-card" id="leaderboardPanel" hidden aria-label="Local leaderboard">
+    <div class="leaderboard-head"><div><div class="eyebrow">YOUR RECORDS</div><h2>Leaderboard</h2></div><div class="logo" aria-hidden="true">🏆</div></div>
+    <div class="board-filter" role="group" aria-label="Leaderboard category">
+      <button type="button" data-board-filter="endless" aria-pressed="true">Endless</button>
+      <button type="button" data-board-filter="daily" aria-pressed="false">Daily</button>
+    </div>
+    <ol class="leaderboard-list" id="leaderboardList"></ol>
+    <p class="local-note" id="leaderboardNote">These scores are stored on this device only. A cross-device/global leaderboard needs a hosted database and server-side score validation.</p>
+    <div class="actions"><button class="btn secondary" type="button" id="backToGameBtn">← Back to game</button></div>
+  </section>
+
+  <section class="garden" id="gardenPanel">
+    <div class="garden-copy"><strong>Your tiny garden</strong><small id="gardenText">Every solved puzzle brings one more flower to life.</small></div>
+    <div class="garden-plants" id="gardenPlants" aria-label="Garden progress">🌱 🌱 🌱 🌱</div>
+  </section>
+  <p class="footer" id="footerText">Endless gardens · daily puzzles · your scores stay on this device.</p>
+</main>
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal settings-modal">
+    <div class="settings-head"><h2 id="settingsTitle">Settings</h2><button class="close-btn" id="closeSettings" type="button" aria-label="Close settings">×</button></div>
+    <p class="settings-copy">Make your little garden feel like yours.</p>
+    <section class="setting-section">
+      <h3 class="setting-title">Appearance</h3>
+      <div class="theme-grid" id="themeChoices">
+        <button class="theme-choice" type="button" data-theme-choice="garden" aria-pressed="true"><span class="swatch" style="background:linear-gradient(135deg,#2c6060,#9de6c4)"></span>Garden</button>
+        <button class="theme-choice" type="button" data-theme-choice="sunset" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#75443b,#ffd0aa)"></span>Sunset</button>
+        <button class="theme-choice" type="button" data-theme-choice="lavender" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#514477,#d8c7ff)"></span>Lavender</button>
+        <button class="theme-choice" type="button" data-theme-choice="ocean" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#245a78,#9edfff)"></span>Ocean</button>
+      </div>
+      <div class="setting-section" style="border-top:0;padding-top:12px;margin-top:12px">
+        <h3 class="setting-title">Custom colors</h3>
+        <div class="color-controls">
+          <label class="color-control" for="accentColor"><input id="accentColor" type="color" value="#9de6c4"><span>Accent</span></label>
+          <label class="color-control" for="backgroundColor"><input id="backgroundColor" type="color" value="#10272b"><span>Background</span></label>
+        </div>
+        <button class="text-btn reset-colors" id="resetColorsBtn" type="button">Reset custom colors</button>
+        <p class="fine-print">Custom colors override the selected preset. Choosing a preset clears custom colors.</p>
+      </div>
+    </section>
+    <section class="setting-section">
+      <h3 class="setting-title">Challenge difficulty</h3>
+      <label class="timer-setting" for="timerMode">Endless timer
+        <select id="timerMode">
+          <option value="0">Untimed</option>
+          <option value="90">90 seconds</option>
+          <option value="60">60 seconds</option>
+          <option value="45">45 seconds</option>
+        </select>
+      </label>
+      <p class="fine-print">The Daily Challenge always uses the same 90-second limit for everyone. This setting applies to Endless mode.</p>
+    </section>
+    <section class="setting-section">
+      <h3 class="setting-title">Account</h3>
+      <div class="auth-area">
+        <div class="auth-status" id="authStatus">Sign in with Google to connect an identity to this browser session.</div>
+        <div id="googleButtonContainer"></div>
+        <div class="account-profile" id="accountProfile" hidden>
+          <img class="account-avatar" id="accountAvatar" alt="" />
+          <div class="account-copy"><strong id="accountName"></strong><small id="accountEmail"></small></div>
+          <button class="text-btn" id="signOutBtn" type="button">Sign out</button>
+        </div>
+      </div>
+      <details style="margin-top:12px">
+        <summary style="font-size:11px;color:var(--mint);font-weight:800;cursor:pointer">Set up Google sign-in</summary>
+        <p class="fine-print">Add your Google OAuth <b>Web application client ID</b>. You must host Bloomline on an authorized HTTPS origin (or localhost for development). A local file opened directly may not support Google sign-in.</p>
+        <div class="client-id-row"><input id="googleClientIdInput" type="text" autocomplete="off" spellcheck="false" placeholder="123...apps.googleusercontent.com" aria-label="Google OAuth web client ID"><button id="saveClientIdBtn" type="button">Save & reload</button></div>
+        <p class="fine-print">A client ID is public; never put a client secret here. This prototype currently displays your Google profile but does not yet verify accounts on a server or sync progress to the cloud. Your puzzle progress stays on this device.</p>
+      </details>
+    </section>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="modal">
+    <div class="big">🌸</div>
+    <div class="eyebrow">WATER FLOWING</div>
+    <h2 id="winTitle">The garden is growing!</h2>
+    <div class="stars" id="winStars">★★★</div>
+    <p id="winMessage">You connected the spring to the flower.</p>
+    <button class="btn primary" id="modalNext" type="button">Grow the next patch →</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="loseModal" role="dialog" aria-modal="true" aria-labelledby="loseTitle">
+  <div class="modal">
+    <div class="big" id="loseEmoji">⏳</div>
+    <div class="eyebrow">GARDEN PAUSED</div>
+    <h2 id="loseTitle">Time's up!</h2>
+    <p id="loseMessage">That round is over. Every try helps you spot a better route.</p>
+    <div class="ad-slot" id="adPlacement">
+      <div class="ad-label">AD PLACEMENT PREVIEW</div>
+      <strong>Sponsored message space</strong>
+      <p>No ad network is connected. A real, age-appropriate ad provider and privacy review must be configured before ads can appear here.</p>
+    </div>
+    <button class="btn primary" id="retryBtn" type="button">Try this puzzle again</button>
+    <button class="btn secondary" id="loseScoresBtn" type="button" style="width:100%;margin-top:9px">View leaderboard</button>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const themeKey = 'bloomline-theme-v1';
+  const customColorsKey = 'bloomline-custom-colors-v1';
+  const clientIdKey = 'bloomline-google-client-id-v1';
+  const timerKey = 'bloomline-timer-seconds-v1';
+  let currentTheme = 'garden';
+  let customColors = null;
+  let googleClientId = '';
+  let googleInitialized = false;
+  let signedInProfile = null;
+  let timerPreference = 90;
+  try { const storedTimer = localStorage.getItem(timerKey); timerPreference = storedTimer === null ? 90 : ([0,90,60,45].includes(Number(storedTimer)) ? Number(storedTimer) : 90); } catch (_) { timerPreference = 90; }
+  try {
+    const chosen = localStorage.getItem(themeKey);
+    if (['garden','sunset','lavender','ocean'].includes(chosen)) currentTheme = chosen;
+    googleClientId = localStorage.getItem(clientIdKey) || '';
+    const rawColors = JSON.parse(localStorage.getItem(customColorsKey) || 'null');
+    if (rawColors && /^#[0-9a-f]{6}$/i.test(rawColors.accent) && /^#[0-9a-f]{6}$/i.test(rawColors.background)) customColors = rawColors;
+  } catch (_) { /* browser storage is optional */ }
+  function hexLuminance(hex) {
+    const values = hex.slice(1).match(/.{2}/g).map(part => parseInt(part,16)/255).map(value => value <= .04045 ? value/12.92 : ((value+.055)/1.055)**2);
+    return .2126*values[0] + .7152*values[1] + .0722*values[2];
+  }
+  function applyCustomColors() {
+    if (!customColors) return;
+    const root = document.body.style;
+    root.setProperty('--mint', customColors.accent);
+    root.setProperty('--mint2', customColors.accent);
+    root.setProperty('--pipe', customColors.accent);
+    root.setProperty('--bg', customColors.background);
+    root.setProperty('--deep', `color-mix(in srgb, ${customColors.background} 62%, black)`);
+    root.setProperty('--page-glow', `color-mix(in srgb, ${customColors.background} 68%, white)`);
+    root.setProperty('--cream', hexLuminance(customColors.background) > .42 ? '#17252b' : '#f6f3ea');
+    root.setProperty('--muted', hexLuminance(customColors.background) > .42 ? '#40545b' : '#b6c8c8');
+    root.setProperty('--accent-text', hexLuminance(customColors.accent) > .42 ? '#17252b' : '#ffffff');
+    $('accentColor').value = customColors.accent;
+    $('backgroundColor').value = customColors.background;
+    document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed','false'));
+  }
+  function clearCustomColors() {
+    customColors = null;
+    ['--mint','--mint2','--pipe','--bg','--deep','--page-glow','--cream','--muted','--accent-text'].forEach(name => document.body.style.removeProperty(name));
+    try { localStorage.removeItem(customColorsKey); } catch (_) { /* optional */ }
+  }
+  function applyTheme(theme) {
+    if (!['garden','sunset','lavender','ocean'].includes(theme)) theme = 'garden';
+    clearCustomColors();
+    currentTheme = theme;
+    document.body.dataset.theme = theme;
+    $('accentColor').value = theme === 'sunset' ? '#ffd0aa' : theme === 'lavender' ? '#d8c7ff' : theme === 'ocean' ? '#9edfff' : '#9de6c4';
+    $('backgroundColor').value = theme === 'sunset' ? '#30201e' : theme === 'lavender' ? '#211d36' : theme === 'ocean' ? '#10263b' : '#10272b';
+    document.querySelectorAll('[data-theme-choice]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+    });
+    try { localStorage.setItem(themeKey, theme); } catch (_) { /* optional */ }
+  }
+  function saveCustomColors() {
+    customColors = { accent: $('accentColor').value, background: $('backgroundColor').value };
+    try { localStorage.setItem(customColorsKey, JSON.stringify(customColors)); } catch (_) { /* optional */ }
+    applyCustomColors();
+  }
+  function setAuthStatus(message) { $('authStatus').textContent = message; }
+  function renderAccount(profile) {
+    signedInProfile = profile;
+    const account = $('accountProfile');
+    if (!profile) {
+      account.hidden = true;
+      $('accountBtn').textContent = 'Sign in';
+      $('googleButtonContainer').style.display = '';
+      return;
+    }
+    $('accountName').textContent = profile.name || 'Google account';
+    $('accountEmail').textContent = profile.email || '';
+    $('accountAvatar').src = profile.picture || '';
+    account.hidden = false;
+    $('accountBtn').textContent = profile.name ? `Hi, ${profile.name.split(' ')[0]}` : 'Account';
+    $('googleButtonContainer').style.display = 'none';
+    setAuthStatus('Google profile connected in this browser session.');
+  }
+  function handleGoogleCredential(response) {
+    try {
+      const part = response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      const payload = JSON.parse(decodeURIComponent(Array.from(atob(part), ch => '%' + ch.charCodeAt(0).toString(16).padStart(2,'0')).join('')));
+      renderAccount({ name: payload.name, email: payload.email, picture: payload.picture });
+    } catch (_) {
+      setAuthStatus('Google responded, but the profile could not be read. Please try again.');
+    }
+  }
+  function initGoogleButton() {
+    const container = $('googleButtonContainer');
+    if (!googleClientId) {
+      container.innerHTML = '';
+      setAuthStatus('Google sign-in needs a Web OAuth client ID. Open “Set up Google sign-in” below.');
+      return;
+    }
+    if (!window.google || !google.accounts || !google.accounts.id) {
+      setAuthStatus('Loading Google sign-in…');
+      window.setTimeout(initGoogleButton, 250);
+      return;
+    }
+    if (!googleInitialized) {
+      google.accounts.id.initialize({ client_id: googleClientId, callback: handleGoogleCredential, auto_select: false });
+      googleInitialized = true;
+    }
+    container.innerHTML = '';
+    google.accounts.id.renderButton(container, { type:'standard', theme:'outline', size:'large', text:'continue_with', shape:'pill', width:260 });
+    setAuthStatus('Use your Google account to connect your profile to this browser session.');
+  }
+  document.body.dataset.theme = currentTheme;
+  document.querySelectorAll('[data-theme-choice]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === currentTheme)));
+  if (customColors) applyCustomColors();
+  else {
+    $('accentColor').value = currentTheme === 'sunset' ? '#ffd0aa' : currentTheme === 'lavender' ? '#d8c7ff' : currentTheme === 'ocean' ? '#9edfff' : '#9de6c4';
+    $('backgroundColor').value = currentTheme === 'sunset' ? '#30201e' : currentTheme === 'lavender' ? '#211d36' : currentTheme === 'ocean' ? '#10263b' : '#10272b';
+  }
+  $('timerMode').value = String(timerPreference);
+  const names = [
+    { name: 'First Thaw', tag: 'WARM-UP', note: 'A straight little stream. Tap each pipe until the water can travel from the spring to the flower.' },
+    { name: 'The Quiet Bend', tag: 'A FEW TURNS', note: 'Now the water needs to turn. Each tap rotates a pipe clockwise.' },
+    { name: 'Echo Pond', tag: 'LINKED PIPES', note: 'Gold pipes are linked. Tap A or B: the one you tap turns clockwise, and its partner turns the other way.' },
+    { name: 'Mossy Maze', tag: 'GARDEN PATH', note: 'A longer route, plus a linked pair. Look for the path that joins the spring to the bloom.' }
+  ];
+  const paths = [
+    [[0,2],[1,2],[2,2],[3,2],[4,2]],
+    [[0,2],[1,2],[1,1],[2,1],[3,1],[3,2],[4,2]],
+    [[0,2],[0,1],[1,1],[2,1],[2,2],[2,3],[3,3],[4,3],[4,2]],
+    [[0,2],[1,2],[1,3],[2,3],[2,2],[3,2],[3,1],[4,1],[4,2]]
+  ];
+  const dirs = ['N','E','S','W'];
+  const delta = { N:[0,-1], E:[1,0], S:[0,1], W:[-1,0] };
+  const opposite = { N:'S', E:'W', S:'N', W:'E' };
+  const storageKey = 'bloomline-progress-v1';
+  let saved = { unlocked: 1, dew: 0, best: {}, leaderboard: [] };
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (raw && Number.isInteger(raw.unlocked)) saved = { ...saved, ...raw };
+    if (!Array.isArray(saved.leaderboard)) saved.leaderboard = [];
+    if (!saved.best || typeof saved.best !== 'object') saved.best = {};
+  } catch (_) { /* local progress is optional */ }
+  let level = Math.max(1, saved.unlocked || 1);
+  let puzzle = null;
+  let moves = 0;
+  let finished = false;
+  let gameMode = 'endless';
+  let boardMode = 'endless';
+  let returnMode = 'endless';
+  let runScore = 0;
+  let currentTimeLimit = 0;
+  let timeRemaining = 0;
+  let timerInterval = null;
+  let dailyDate = localDateStamp();
+  let dailySeed = 0;
+
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) { /* private browsing may block storage */ }
+  }
+  function localDateStamp(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth()+1).padStart(2,'0');
+    const d = String(date.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  }
+  function hashString(value) {
+    let hash = 2166136261;
+    for (let i=0; i<value.length; i++) { hash ^= value.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    return hash >>> 0;
+  }
+  function seededRandom(seed) {
+    let state = seed >>> 0;
+    return function() {
+      state += 0x6D2B79F5;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function randomInt(rng, min, max) { return min + Math.floor(rng() * (max-min+1)); }
+  function key(c,r) { return `${c},${r}`; }
+  function rotatePort(port, amount) { return dirs[(dirs.indexOf(port) + amount + 4) % 4]; }
+  function rotatePorts(ports, amount) { return ports.map(p => rotatePort(p, amount)); }
+  function portsFor(tile) { return rotatePorts(tile.base, tile.rot); }
+  function requiredPair(prev, here, next) {
+    const from = dirs.find(d => here[0] + delta[d][0] === prev[0] && here[1] + delta[d][1] === prev[1]);
+    const to = dirs.find(d => here[0] + delta[d][0] === next[0] && here[1] + delta[d][1] === next[1]);
+    return [from, to];
+  }
+  function scrambleRotation(base, rng=Math.random) {
+    const straight = (base.includes('N') && base.includes('S')) || (base.includes('E') && base.includes('W'));
+    if (straight) return rng() < .5 ? 1 : 3;
+    return 1 + Math.floor(rng() * 3);
+  }
+  function generateProceduralPath(rng, minLength, maxLength) {
+    const manhattan = (a,b) => Math.abs(a[0]-b[0]) + Math.abs(a[1]-b[1]);
+    for (let attempt=0; attempt<18; attempt++) {
+      const start = [0, randomInt(rng,0,4)];
+      const end = [4, randomInt(rng,0,4)];
+      const route = [start];
+      const visited = new Set([key(start[0],start[1])]);
+      let nodes = 0;
+      function walk(here) {
+        nodes++;
+        if (nodes > 4200) return false;
+        if (here[0] === end[0] && here[1] === end[1]) return route.length >= minLength;
+        if (route.length >= maxLength) return false;
+        const options = [[0,-1],[1,0],[0,1],[-1,0]]
+          .map(([dc,dr]) => [here[0]+dc,here[1]+dr])
+          .filter(([c,r]) => c>=0 && c<5 && r>=0 && r<5 && !visited.has(key(c,r)));
+        // Bias toward the exit, but keep enough randomness for detours.
+        const ranked = options.map(cell => ({ cell, score:manhattan(cell,end) + rng()*.9 }));
+        ranked.sort((a,b) => a.score-b.score);
+        options.splice(0,options.length,...ranked.map(item=>item.cell));
+        for (const next of options) {
+          const nextLength = route.length + 1;
+          if (next[0]===4 && next[1]===end[1] && nextLength<minLength) continue;
+          if (nextLength + manhattan(next,end) > maxLength) continue;
+          const nk = key(next[0],next[1]);
+          visited.add(nk); route.push(next);
+          if (walk(next)) return true;
+          route.pop(); visited.delete(nk);
+        }
+        return false;
+      }
+      if (walk(start)) return route.map(cell => [...cell]);
+    }
+    // Guaranteed valid fallback: a simple monotonic route with a randomized row change.
+    const row = randomInt(rng,0,4);
+    const fallback = [[0,row]];
+    let currentRow = row;
+    for (let c=1; c<5; c++) {
+      if (c<4 && rng()<.55) {
+        const nextRow = currentRow + (currentRow===0 ? 1 : currentRow===4 ? -1 : (rng()<.5 ? -1 : 1));
+        fallback.push([c-1,nextRow]);
+        currentRow = nextRow;
+      }
+      const cell = [c,currentRow];
+      if (!fallback.some(existing => existing[0]===cell[0] && existing[1]===cell[1])) fallback.push(cell);
+    }
+    return fallback;
+  }
+  function makePuzzle(rng=Math.random, forceProcedural=false, difficulty=level) {
+    let path;
+    if (!forceProcedural && difficulty <= paths.length) {
+      path = paths[Math.max(0,difficulty-1)].map(p => [...p]);
+    } else {
+      const minLength = Math.min(17, Math.max(6, 5 + Math.floor((difficulty-1)*.62)));
+      const maxLength = Math.min(23, minLength+4);
+      path = generateProceduralPath(rng,minLength,maxLength);
+    }
+    const pipes = {};
+    const pairCount = difficulty >= 15 ? 3 : difficulty >= 8 ? 2 : difficulty >= 3 ? 1 : 0;
+    const echoPositions = new Map();
+    for (let pair=0; pair<pairCount; pair++) {
+      const left = 1+pair;
+      const right = path.length-2-pair;
+      if (left < right) {
+        echoPositions.set(left,{label:String.fromCharCode(65+pair*2),group:pair,rotation:3});
+        echoPositions.set(right,{label:String.fromCharCode(66+pair*2),group:pair,rotation:1});
+      }
+    }
+    for (let i=0; i<path.length; i++) {
+      const here = path[i];
+      const prev = i === 0 ? [-1, here[1]] : path[i-1];
+      const next = i === path.length-1 ? [5, here[1]] : path[i+1];
+      const base = requiredPair(prev, here, next);
+      const echo = echoPositions.get(i);
+      const rot = echo ? echo.rotation : scrambleRotation(base,rng);
+      pipes[key(here[0], here[1])] = { c:here[0], r:here[1], base, rot, echo:echo ? echo.label : null, echoGroup:echo ? echo.group : null };
+    }
+    return { path, pipes, start:path[0], end:path[path.length-1] };
+  }
+  function pathIsConnected() {
+    const startKey = key(puzzle.start[0], puzzle.start[1]);
+    const startTile = puzzle.pipes[startKey];
+    if (!startTile || !portsFor(startTile).includes('W')) return false;
+    const queue = [puzzle.start];
+    const visited = new Set([startKey]);
+    while (queue.length) {
+      const [c,r] = queue.shift();
+      const tile = puzzle.pipes[key(c,r)];
+      const ports = portsFor(tile);
+      if (c === puzzle.end[0] && r === puzzle.end[1] && ports.includes('E')) return true;
+      for (const d of ports) {
+        const [dc,dr] = delta[d];
+        const nc = c + dc, nr = r + dr;
+        if (nc < 0 || nc > 4 || nr < 0 || nr > 4) continue;
+        const nk = key(nc,nr);
+        const neighbor = puzzle.pipes[nk];
+        if (!neighbor || visited.has(nk)) continue;
+        if (portsFor(neighbor).includes(opposite[d])) {
+          visited.add(nk); queue.push([nc,nr]);
+        }
+      }
+    }
+    return false;
+  }
+  function pipeSVG(tile) {
+    const ends = { N:'M50 50 L50 5', E:'M50 50 L95 50', S:'M50 50 L50 95', W:'M50 50 L5 50' };
+    const pathsD = tile.base.map(p => ends[p]).join(' ');
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(${tile.rot*90} 50 50)"><path class="pipe-line" d="${pathsD}"/><circle class="pipe-core" cx="50" cy="50" r="10"/></g></svg>`;
+  }
+  function renderBoard() {
+    const grid = $('grid');
+    const cells = [];
+    for (let r=0; r<5; r++) {
+      const sourceHere = r === puzzle.start[1];
+      const targetHere = r === puzzle.end[1];
+      cells.push(`<div class="slot edge ${sourceHere?'source':'edge-spacer'}" ${sourceHere?'aria-label="Spring"':''}>${sourceHere?'✧':''}</div>`);
+      for (let c=0; c<5; c++) {
+        const tile = puzzle.pipes[key(c,r)];
+        if (!tile) {
+          cells.push(`<div class="slot empty-slot" aria-hidden="true"></div>`);
+        } else {
+          const echoClass = tile.echo ? ' echo' : '';
+          const badge = tile.echo ? `<span class="echo-badge">${tile.echo}</span>` : '';
+          cells.push(`<button class="slot pipe-slot${echoClass}" type="button" data-c="${c}" data-r="${r}" aria-label="Rotate pipe at column ${c+1}, row ${r+1}${tile.echo?', linked '+tile.echo:''}">${pipeSVG(tile)}${badge}</button>`);
+        }
+      }
+      cells.push(`<div class="slot edge ${targetHere?'target':'edge-spacer'}" ${targetHere?'aria-label="Flower target"':''}>${targetHere?'🌼':''}</div>`);
+    }
+    grid.innerHTML = cells.join('');
+    grid.querySelectorAll('.pipe-slot').forEach(btn => btn.addEventListener('click', () => turnTile(Number(btn.dataset.c), Number(btn.dataset.r))));
+  }
+  function stopTimer() {
+    if (timerInterval !== null) window.clearInterval(timerInterval);
+    timerInterval = null;
+  }
+  function updateTimerDisplay() {
+    const stat = $('timerStat');
+    if (!currentTimeLimit) { stat.hidden = true; stat.classList.remove('urgent'); return; }
+    stat.hidden = false;
+    const mm = Math.floor(timeRemaining/60);
+    const ss = String(timeRemaining%60).padStart(2,'0');
+    $('timerValue').textContent = `${mm}:${ss}`;
+    stat.classList.toggle('urgent',timeRemaining<=15);
+  }
+  function startTimer() {
+    if (!currentTimeLimit || timerInterval !== null || finished) return;
+    timerInterval = window.setInterval(() => {
+      timeRemaining = Math.max(0,timeRemaining-1);
+      updateTimerDisplay();
+      if (timeRemaining <= 0) loseLevel('time');
+    },1000);
+  }
+  function updateStats() {
+    $('moves').textContent = moves;
+    $('best').textContent = gameMode === 'daily' ? (saved.best[`daily-${dailyDate}`] ?? '—') : (saved.best[level] ?? '—');
+    $('dewTotal').textContent = saved.dew;
+    const plants = Math.min(4, Math.max(0, saved.unlocked - 1));
+    $('gardenPlants').textContent = Array.from({length:4}, (_,i) => i < plants ? '🌸' : '🌱').join(' ');
+    $('gardenText').textContent = `${plants} of 4 garden patches revived. Keep growing at your own pace.`;
+    updateTimerDisplay();
+  }
+  function setActiveModeTab(mode) {
+    document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-selected',String(button.dataset.mode===mode)));
+  }
+  function playerName() {
+    const candidate = signedInProfile && signedInProfile.name ? signedInProfile.name : 'Garden Keeper';
+    return String(candidate).replace(/[<>]/g,'').slice(0,22) || 'Garden Keeper';
+  }
+  function recordScore(mode, score, reachedLevel, remaining, date=dailyDate) {
+    const entry = { mode, name:playerName(), score:Math.max(0,Math.round(score)), level:reachedLevel, timeLeft:remaining==null?null:Math.max(0,remaining), date, created:Date.now() };
+    const board = Array.isArray(saved.leaderboard) ? saved.leaderboard : [];
+    const priorIndex = board.findIndex(item => item.mode===mode && item.name===entry.name && (mode!=='daily' || item.date===date));
+    if (priorIndex >= 0) {
+      const prior = board[priorIndex];
+      if (entry.score > prior.score || (entry.score===prior.score && entry.level>prior.level)) board.splice(priorIndex,1,entry);
+    } else board.push(entry);
+    board.sort((a,b) => b.score-a.score || b.level-a.level || (b.timeLeft||0)-(a.timeLeft||0));
+    saved.leaderboard = board.slice(0,100);
+    save();
+  }
+  function setupLevel() {
+    stopTimer();
+    puzzle = null; moves = 0; finished = false;
+    const info = names[Math.min(level - 1, names.length - 1)];
+    currentTimeLimit = gameMode === 'daily' ? 90 : timerPreference;
+    timeRemaining = currentTimeLimit;
+    if (gameMode === 'daily') {
+      dailyDate = localDateStamp();
+      dailySeed = hashString(`bloomline-daily-${dailyDate}`);
+      puzzle = makePuzzle(seededRandom(dailySeed),true,10);
+      $('levelLabel').textContent = 'DAILY CHALLENGE';
+      $('levelName').textContent = 'The Daily Bloom';
+      $('modePill').textContent = '☀ DAILY CHALLENGE';
+      $('modeSubline').textContent = `One shared puzzle for ${dailyDate}. You have 90 seconds; the route is the same for every player today.`;
+      $('instruction').innerHTML = '<b>Daily rules:</b> Solve today’s shared pipe route before the timer reaches zero. Linked pairs rotate together.';
+      $('boardNote').textContent = 'Today’s garden is the same for everyone.';
+      $('nextBtn').textContent = 'View daily scores →';
+    } else {
+      puzzle = makePuzzle(Math.random,false,level);
+      $('levelLabel').textContent = `GARDEN ${String(level).padStart(2,'0')} · ${info.tag}`;
+      $('levelName').textContent = level > 4 ? `Wildflower ${level - 4}` : info.name;
+      $('modePill').textContent = '∞ ENDLESS GARDEN';
+      $('modeSubline').textContent = `Level ${level} · new generated paths keep the garden going forever.`;
+      const linkedCount = Object.values(puzzle.pipes).filter(tile=>tile.echo).length/2;
+      const linkedText = linkedCount ? `${linkedCount} linked pair${linkedCount===1?'':'s'} rotate in opposite directions. ` : '';
+      const timerText = currentTimeLimit ? `You have ${currentTimeLimit} seconds once you make your first move.` : 'No timer is enabled.';
+      $('instruction').innerHTML = `<b>Tap a pipe</b> to rotate it clockwise. ${linkedText}Connect the spring to the flower. ${timerText}`;
+      $('boardNote').textContent = linkedCount ? 'Matching letter pairs move together in opposite directions.' : 'Turn the pipes until the water reaches the bloom.';
+      $('nextBtn').textContent = 'Next garden →';
+    }
+    $('nextBtn').disabled = true;
+    $('resetBtn').disabled = false;
+    $('winModal').classList.remove('show');
+    $('loseModal').classList.remove('show');
+    renderBoard(); updateStats();
+  }
+  function turnTile(c,r) {
+    if (finished) return;
+    if (gameMode==='endless' && currentTimeLimit && timerInterval===null) startTimer();
+    if (gameMode==='daily' && timerInterval===null) startTimer();
+    const tile = puzzle.pipes[key(c,r)];
+    if (!tile) return;
+    tile.rot = (tile.rot + 1) % 4;
+    if (tile.echo) {
+      const partner = Object.values(puzzle.pipes).find(t => t.echoGroup === tile.echoGroup && t !== tile);
+      if (partner) partner.rot = (partner.rot + 3) % 4;
+    }
+    moves++;
+    renderBoard(); updateStats();
+    if (pathIsConnected()) winLevel();
+  }
+  function winLevel() {
+    if (finished) return;
+    finished = true; stopTimer(); $('resetBtn').disabled = true;
+    const par = Math.max(3, puzzle.path.length + (level >= 3 ? 2 : 0));
+    const stars = moves <= par ? 3 : moves <= par + 4 ? 2 : 1;
+    saved.dew += stars;
+    if (gameMode === 'endless') {
+      saved.unlocked = Math.max(saved.unlocked, level + 1);
+      if (saved.best[level] == null || moves < saved.best[level]) saved.best[level] = moves;
+      runScore += 100 + stars*25;
+      recordScore('endless',runScore,level,timeRemaining,null);
+    } else {
+      const dailyScore = Math.max(0,1000 + timeRemaining*10 - moves*5);
+      if (saved.best[`daily-${dailyDate}`] == null || moves < saved.best[`daily-${dailyDate}`]) saved.best[`daily-${dailyDate}`] = moves;
+      recordScore('daily',dailyScore,1,timeRemaining,dailyDate);
+    }
+    save(); updateStats();
+    $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+    $('winTitle').textContent = gameMode==='daily' ? 'Daily bloom complete!' : 'The garden is growing!';
+    $('winMessage').textContent = gameMode==='daily'
+      ? `You solved today’s shared puzzle in ${moves} moves with ${timeRemaining} seconds left. Your score has been saved locally.`
+      : `You solved it in ${moves} ${moves === 1 ? 'move' : 'moves'} and earned ${stars} dew ${stars === 1 ? 'drop' : 'drops'}. Your endless score is ${runScore}.`;
+    $('modalNext').textContent = gameMode==='daily' ? 'View daily leaderboard →' : 'Grow the next patch →';
+    $('winModal').classList.add('show');
+  }
+  function loseLevel(reason) {
+    if (finished) return;
+    finished = true; stopTimer(); $('resetBtn').disabled = true;
+    if (gameMode==='endless') recordScore('endless',runScore,Math.max(0,level-1),timeRemaining,null);
+    else recordScore('daily',Math.max(0,1000 + timeRemaining*10 - moves*5),0,timeRemaining,dailyDate);
+    $('loseEmoji').textContent = reason==='time' ? '⏳' : '🌱';
+    $('loseTitle').textContent = reason==='time' ? 'Time is up!' : 'Round complete';
+    $('loseMessage').textContent = gameMode==='daily'
+      ? `Today’s challenge is over. You made ${moves} moves. Your result is saved on this device.`
+      : `You reached garden ${level} and earned ${runScore} points this run. Try again and see how far you can grow.`;
+    $('loseModal').classList.add('show');
+    renderLeaderboard();
+  }
+  function showLeaderboard(filter=boardMode) {
+    boardMode = filter;
+    returnMode = gameMode==='daily' ? 'daily' : 'endless';
+    gameMode = 'leaderboard';
+    stopTimer();
+    $('gameCard').hidden = true;
+    $('leaderboardPanel').hidden = false;
+    $('gardenPanel').hidden = true;
+    setActiveModeTab('leaderboard');
+    renderLeaderboard(filter);
+  }
+  function renderLeaderboard(filter=boardMode) {
+    boardMode = filter;
+    document.querySelectorAll('[data-board-filter]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.boardFilter===filter)));
+    const list = $('leaderboardList');
+    list.textContent = '';
+    const all = (saved.leaderboard||[]).filter(entry => entry.mode===filter && (filter!=='daily' || entry.date===localDateStamp()));
+    all.sort((a,b) => b.score-a.score || b.level-a.level);
+    if (!all.length) {
+      const empty = document.createElement('li');
+      empty.className = 'empty-board';
+      empty.textContent = filter==='daily' ? 'No daily scores yet. Complete today’s challenge to claim the first spot!' : 'No endless scores yet. Complete a level or finish a timed run to set your first record.';
+      list.appendChild(empty);
+    } else {
+      all.slice(0,10).forEach((entry,index) => {
+        const item = document.createElement('li');
+        const rank = document.createElement('span'); rank.className='leaderboard-rank'; rank.textContent = index===0?'🥇':index===1?'🥈':index===2?'🥉':String(index+1);
+        const who = document.createElement('div'); who.className='leaderboard-player';
+        const name = document.createElement('strong'); name.textContent = entry.name || 'Garden Keeper';
+        const meta = document.createElement('small'); meta.textContent = filter==='daily' ? `${entry.date} · ${entry.level?'completed':'attempted'}` : `Garden ${entry.level} reached`;
+        who.append(name,meta);
+        const score = document.createElement('span'); score.className='leaderboard-score'; score.textContent = `${entry.score.toLocaleString()} pts`;
+        item.append(rank,who,score); list.appendChild(item);
+      });
+    }
+    $('leaderboardNote').textContent = 'Local leaderboard: scores stay on this device and are not shared online. A global leaderboard needs a hosted database and server-side score validation.';
+  }
+  function setMode(mode) {
+    if (mode==='leaderboard') { showLeaderboard(boardMode); return; }
+    if (!['endless','daily'].includes(mode)) return;
+    stopTimer(); gameMode = mode;
+    $('gameCard').hidden = false; $('leaderboardPanel').hidden = true; $('gardenPanel').hidden = false;
+    setActiveModeTab(mode);
+    $('winModal').classList.remove('show'); $('loseModal').classList.remove('show');
+    if (mode==='endless') { level = Math.max(1,saved.unlocked||1); runScore=0; }
+    setupLevel();
+  }
+  $('resetBtn').addEventListener('click', () => { if (!finished) setupLevel(); });
+  $('nextBtn').addEventListener('click', () => {
+    if (!finished) return;
+    if (gameMode==='daily') { showLeaderboard('daily'); return; }
+    level++; setupLevel();
+  });
+  $('modalNext').addEventListener('click', () => {
+    $('winModal').classList.remove('show');
+    if (gameMode==='daily') { showLeaderboard('daily'); return; }
+    level++; setupLevel();
+  });
+  $('retryBtn').addEventListener('click', () => { $('loseModal').classList.remove('show'); setupLevel(); });
+  $('loseScoresBtn').addEventListener('click', () => { $('loseModal').classList.remove('show'); showLeaderboard(gameMode==='daily'?'daily':'endless'); });
+  $('backToGameBtn').addEventListener('click', () => setMode(returnMode));
+  document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
+  document.querySelectorAll('[data-board-filter]').forEach(button => button.addEventListener('click', () => renderLeaderboard(button.dataset.boardFilter)));
+  $('timerMode').addEventListener('change', () => {
+    timerPreference = Number($('timerMode').value);
+    try { localStorage.setItem(timerKey,String(timerPreference)); } catch (_) { /* optional */ }
+    if (gameMode==='endless') $('modeSubline').textContent = `Timer preference saved. It takes effect on the next garden.`;
+  });
+  function openSettings() {
+    $('settingsModal').classList.add('show');
+    $('googleClientIdInput').value = googleClientId;
+    if (!signedInProfile) initGoogleButton();
+  }
+  function closeSettings() { $('settingsModal').classList.remove('show'); }
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('accountBtn').addEventListener('click', openSettings);
+  $('closeSettings').addEventListener('click', closeSettings);
+  $('settingsModal').addEventListener('click', event => { if (event.target === $('settingsModal')) closeSettings(); });
+  $('themeChoices').querySelectorAll('[data-theme-choice]').forEach(button => {
+    button.addEventListener('click', () => applyTheme(button.dataset.themeChoice));
+  });
+  $('accentColor').addEventListener('input', saveCustomColors);
+  $('backgroundColor').addEventListener('input', saveCustomColors);
+  $('resetColorsBtn').addEventListener('click', () => applyTheme(currentTheme));
+  $('saveClientIdBtn').addEventListener('click', () => {
+    const value = $('googleClientIdInput').value.trim();
+    if (value && !value.endsWith('.apps.googleusercontent.com')) {
+      setAuthStatus('That does not look like a Google Web client ID. It usually ends in .apps.googleusercontent.com.');
+      return;
+    }
+    try { if (value) localStorage.setItem(clientIdKey, value); else localStorage.removeItem(clientIdKey); } catch (_) { /* optional */ }
+    googleClientId = value;
+    window.location.reload();
+  });
+  $('signOutBtn').addEventListener('click', () => {
+    if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+    renderAccount(null);
+    setAuthStatus('You are signed out of the Bloomline browser session.');
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') { closeSettings(); $('winModal').classList.remove('show'); $('loseModal').classList.remove('show'); } });
+  dailyDate = localDateStamp();
+  setActiveModeTab('endless');
+  setupLevel();
+})();
+</script>
+</body>
+</html>
